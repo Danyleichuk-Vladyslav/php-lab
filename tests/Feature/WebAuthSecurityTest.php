@@ -86,6 +86,57 @@ class WebAuthSecurityTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_after_home_does_not_open_foreign_edit(): void
+    {
+        $owner = User::factory()->create();
+        User::factory()->create([
+            'email' => 'guest-return@example.com',
+            'password' => 'password',
+        ]);
+        $post = Post::factory()->for($owner)->create();
+
+        $this->get(route('posts.edit', $post))->assertRedirect(route('login'));
+        $this->get(route('home'));
+
+        $this->post(route('login'), [
+            'email' => 'guest-return@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('posts.index'));
+    }
+
+    public function test_login_from_foreign_edit_goes_to_posts_list(): void
+    {
+        $owner = User::factory()->create();
+        User::factory()->create([
+            'email' => 'intruder@example.com',
+            'password' => 'password',
+        ]);
+        $post = Post::factory()->for($owner)->create();
+
+        $this->get(route('posts.edit', $post))->assertRedirect(route('login'));
+
+        $this->post(route('login'), [
+            'email' => 'intruder@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('posts.index'));
+    }
+
+    public function test_owner_login_returns_to_own_edit_form(): void
+    {
+        $owner = User::factory()->create([
+            'email' => 'owner@example.com',
+            'password' => 'password',
+        ]);
+        $post = Post::factory()->for($owner)->create();
+
+        $this->get(route('posts.edit', $post))->assertRedirect(route('login'));
+
+        $this->post(route('login'), [
+            'email' => 'owner@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('posts.edit', $post));
+    }
+
     public function test_register_creates_user_and_logs_in(): void
     {
         $this->post(route('register'), [

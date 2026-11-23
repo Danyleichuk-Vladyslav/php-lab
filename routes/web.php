@@ -12,6 +12,8 @@ use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    session()->forget('url.intended');
+
     return view('home');
 })->name('home');
 

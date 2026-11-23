@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Attachment;
+use App\Models\Category;
+use App\Models\Comment;
+use App\Models\Post;
+use App\Models\Profile;
+use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class WebAuthController extends Controller
 {
@@ -26,6 +35,14 @@ class WebAuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
+            if ($this->intendedTargetIsForbidden($request)) {
+                $request->session()->forget('url.intended');
+
+                return redirect()
+                    ->route('posts.index')
+                    ->with('success', 'Ви успішно увійшли в систему!');
+            }
 
             return redirect()
                 ->intended(route('posts.index'))
@@ -76,5 +93,67 @@ class WebAuthController extends Controller
         return redirect()
             ->route('home')
             ->with('success', 'Ви вийшли із системи.');
+    }
+
+    private function intendedTargetIsForbidden(Request $request): bool
+    {
+        $url = $request->session()->get('url.intended');
+        if (! is_string($url) || $url === '') {
+            return false;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH);
+        if (! is_string($path) || $path === '') {
+            return false;
+        }
+
+        try {
+            $route = Route::getRoutes()->match(Request::create($path, 'GET'));
+        } catch (NotFoundHttpException) {
+            return false;
+        }
+
+        $name = (string) $route->getName();
+        $user = $request->user();
+        if ($user === null) {
+            return true;
+        }
+
+        $modelClass = $this->modelClassFromRoute($name);
+        if ($modelClass === null) {
+            return false;
+        }
+
+        if (str_ends_with($name, '.create')) {
+            return ! $user->can('create', $modelClass);
+        }
+
+        if (! str_ends_with($name, '.edit')) {
+            return false;
+        }
+
+        $id = collect($route->parameters())->first();
+        if (! is_scalar($id)) {
+            return false;
+        }
+
+        $model = $modelClass::query()->find($id);
+
+        return ! $model instanceof Model || ! $user->can('update', $model);
+    }
+
+    private function modelClassFromRoute(string $name): ?string
+    {
+        $resource = strtok($name, '.');
+
+        return match ($resource) {
+            'posts' => Post::class,
+            'comments' => Comment::class,
+            'profiles' => Profile::class,
+            'categories' => Category::class,
+            'tags' => Tag::class,
+            'attachments' => Attachment::class,
+            default => null,
+        };
     }
 }
