@@ -2,21 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\StoreProfileRequest;
+use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\Profile;
+use App\Models\User;
+use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly ProfileService $profiles) {}
+
     public function index(): View
     {
-        $items = Profile::query()
-            ->with('user')
-            ->orderBy('id')
-            ->paginate(10);
+        $items = $this->profiles->paginated();
 
         return view('profiles.index', compact('items'));
     }
@@ -28,22 +32,10 @@ class ProfileController extends Controller
         return view('profiles.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreProfileRequest $request): RedirectResponse
     {
         $this->authorize('create', Profile::class);
-
-        $validated = $request->validate([
-            'pen_name' => ['nullable', 'string', 'max:255'],
-            'biography' => ['nullable', 'string'],
-        ]);
-
-        Profile::create([
-            'user_id' => $request->user()->id,
-            'pen_name' => $validated['pen_name'] ?? null,
-            'biography' => $validated['biography'] ?? null,
-            'posts_count' => 0,
-            'rating' => 0,
-        ]);
+        $this->profiles->createProfile($request->validated(), $this->owner($request));
 
         return redirect()
             ->route('profiles.index')
@@ -52,9 +44,7 @@ class ProfileController extends Controller
 
     public function show(Profile $profile): View
     {
-        $profile->load('user');
-
-        return view('profiles.show', ['item' => $profile]);
+        return view('profiles.show', ['item' => $this->profiles->loadForShow($profile)]);
     }
 
     public function edit(Profile $profile): View
@@ -64,19 +54,10 @@ class ProfileController extends Controller
         return view('profiles.edit', compact('profile'));
     }
 
-    public function update(Request $request, Profile $profile): RedirectResponse
+    public function update(UpdateProfileRequest $request, Profile $profile): RedirectResponse
     {
         $this->authorize('update', $profile);
-
-        $validated = $request->validate([
-            'pen_name' => ['nullable', 'string', 'max:255'],
-            'biography' => ['nullable', 'string'],
-        ]);
-
-        $profile->update([
-            'pen_name' => $validated['pen_name'] ?? null,
-            'biography' => $validated['biography'] ?? null,
-        ]);
+        $this->profiles->updateProfile($profile, $request->validated());
 
         return redirect()
             ->route('profiles.index')
@@ -86,11 +67,20 @@ class ProfileController extends Controller
     public function destroy(Profile $profile): RedirectResponse
     {
         $this->authorize('delete', $profile);
-
-        $profile->delete();
+        $this->profiles->deleteProfile($profile);
 
         return redirect()
             ->route('profiles.index')
             ->with('success', 'Профіль успішно видалено!');
+    }
+
+    private function owner(Request $request): User
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        return $user;
     }
 }

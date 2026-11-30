@@ -2,25 +2,26 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Attachment\StoreAttachmentRequest;
+use App\Http\Requests\Attachment\UpdateAttachmentRequest;
 use App\Models\Attachment;
 use App\Models\Post;
+use App\Services\AttachmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AttachmentController extends Controller
 {
+    public function __construct(private readonly AttachmentService $attachments) {}
+
     public function index(Request $request): View
     {
-        $query = Attachment::query()->with('post')->latest();
-
-        if ($request->filled('post_id')) {
-            $query->where('post_id', (int) $request->query('post_id'));
-        }
-
-        $items = $query->paginate(10)->withQueryString();
+        $postId = $request->filled('post_id') ? (int) $request->query('post_id') : null;
+        $items = $this->attachments->paginated($postId);
 
         return view('attachments.index', compact('items'));
     }
@@ -37,22 +38,12 @@ class AttachmentController extends Controller
         return view('attachments.create', compact('posts'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreAttachmentRequest $request): RedirectResponse
     {
         $this->authorize('create', Attachment::class);
-
-        $validated = $request->validate([
-            'post_id' => ['required', 'integer', 'exists:posts,id'],
-            'file_name' => ['required', 'string', 'max:255'],
-            'mime_type' => ['required', 'string', 'max:100'],
-            'size_bytes' => ['required', 'integer', 'min:1'],
-            'path' => ['required', 'string', 'max:255'],
-        ]);
-
-        $post = Post::findOrFail($validated['post_id']);
+        $post = Post::query()->findOrFail($request->validated('post_id'));
         $this->authorize('update', $post);
-
-        Attachment::create($validated);
+        $this->attachments->createAttachment($request->validated());
 
         return redirect()
             ->route('attachments.index')
@@ -61,9 +52,7 @@ class AttachmentController extends Controller
 
     public function show(Attachment $attachment): View
     {
-        $attachment->load('post');
-
-        return view('attachments.show', ['item' => $attachment]);
+        return view('attachments.show', ['item' => $this->attachments->loadForShow($attachment)]);
     }
 
     public function edit(Attachment $attachment): View
@@ -78,22 +67,12 @@ class AttachmentController extends Controller
         return view('attachments.edit', compact('attachment', 'posts'));
     }
 
-    public function update(Request $request, Attachment $attachment): RedirectResponse
+    public function update(UpdateAttachmentRequest $request, Attachment $attachment): RedirectResponse
     {
         $this->authorize('update', $attachment);
-
-        $validated = $request->validate([
-            'post_id' => ['required', 'integer', 'exists:posts,id'],
-            'file_name' => ['required', 'string', 'max:255'],
-            'mime_type' => ['required', 'string', 'max:100'],
-            'size_bytes' => ['required', 'integer', 'min:1'],
-            'path' => ['required', 'string', 'max:255'],
-        ]);
-
-        $post = Post::findOrFail($validated['post_id']);
+        $post = Post::query()->findOrFail($request->validated('post_id'));
         $this->authorize('update', $post);
-
-        $attachment->update($validated);
+        $this->attachments->updateAttachment($attachment, $request->validated());
 
         return redirect()
             ->route('attachments.index')
@@ -103,8 +82,7 @@ class AttachmentController extends Controller
     public function destroy(Attachment $attachment): RedirectResponse
     {
         $this->authorize('delete', $attachment);
-
-        $attachment->delete();
+        $this->attachments->deleteAttachment($attachment);
 
         return redirect()
             ->route('attachments.index')

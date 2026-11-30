@@ -114,4 +114,39 @@ class PostApiSecurityTest extends TestCase
 
         $this->getJson('/api/v1/posts')->assertOk();
     }
+
+    public function test_guest_write_without_json_header_returns_401(): void
+    {
+        $response = $this->post('/api/v1/categories', [
+            'name' => 'Спорт',
+            'slug' => 'sport',
+        ], [
+            'Accept' => '*/*',
+        ]);
+
+        $response->assertUnauthorized();
+    }
+
+    public function test_duplicate_category_without_json_header_returns_422(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create([
+            'name' => 'Новини',
+            'slug' => 'novyny',
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->post('/api/v1/categories', [
+            'name' => 'Новини',
+            'slug' => 'novyny',
+            'description' => 'Рубрика новин',
+        ], [
+            'Accept' => '*/*',
+            'Referer' => 'http://127.0.0.1:8000/api/documentation',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+    }
 }

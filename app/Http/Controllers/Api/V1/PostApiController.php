@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Post\StorePostRequest;
+use App\Http\Requests\Post\UpdatePostRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
+use App\Models\User;
+use App\Services\PostService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,6 +18,8 @@ use OpenApi\Attributes as OA;
 
 class PostApiController extends Controller
 {
+    public function __construct(private readonly PostService $posts) {}
+
     #[OA\Get(
         path: '/posts',
         summary: 'Список дописів',
@@ -24,12 +30,7 @@ class PostApiController extends Controller
     )]
     public function index(): AnonymousResourceCollection
     {
-        $posts = Post::query()
-            ->with(['category', 'tags', 'user'])
-            ->orderByDesc('id')
-            ->paginate(10);
-
-        return PostResource::collection($posts);
+        return PostResource::collection($this->posts->paginated());
     }
 
     #[OA\Post(
@@ -56,36 +57,12 @@ class PostApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StorePostRequest $request): JsonResponse
     {
         $this->authorize('create', Post::class);
+        $post = $this->posts->createPost($request->validated(), $this->author($request));
 
-        $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'title' => ['required', 'string', 'min:2', 'max:255'],
-            'body' => ['required', 'string', 'min:2'],
-            'status' => ['nullable', 'string', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['integer', 'exists:tags,id'],
-        ]);
-
-        $post = Post::create([
-            'user_id' => $request->user()->id,
-            'category_id' => $validated['category_id'],
-            'title' => $validated['title'],
-            'body' => $validated['body'],
-            'status' => $validated['status'] ?? 'published',
-            'published_at' => $validated['published_at'] ?? now(),
-            'views_count' => 0,
-        ]);
-
-        $post->tags()->sync($validated['tags'] ?? []);
-        $post->load(['category', 'tags', 'user']);
-
-        return (new PostResource($post))
-            ->response()
-            ->setStatusCode(201);
+        return (new PostResource($post))->response()->setStatusCode(201);
     }
 
     #[OA\Get(
@@ -102,9 +79,7 @@ class PostApiController extends Controller
     )]
     public function show(Post $post): PostResource
     {
-        $post->load(['category', 'tags', 'user', 'comments.user', 'attachments']);
-
-        return new PostResource($post);
+        return new PostResource($this->posts->loadForShow($post));
     }
 
     #[OA\Put(
@@ -135,32 +110,11 @@ class PostApiController extends Controller
             new OA\Response(response: 404, description: 'Не знайдено'),
         ]
     )]
-    public function update(Request $request, Post $post): PostResource
+    public function update(UpdatePostRequest $request, Post $post): PostResource
     {
         $this->authorize('update', $post);
 
-        $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'title' => ['required', 'string', 'min:2', 'max:255'],
-            'body' => ['required', 'string', 'min:2'],
-            'status' => ['nullable', 'string', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['integer', 'exists:tags,id'],
-        ]);
-
-        $post->update([
-            'category_id' => $validated['category_id'],
-            'title' => $validated['title'],
-            'body' => $validated['body'],
-            'status' => $validated['status'] ?? $post->status,
-            'published_at' => $validated['published_at'] ?? $post->published_at,
-        ]);
-
-        $post->tags()->sync($validated['tags'] ?? []);
-        $post->load(['category', 'tags', 'user']);
-
-        return new PostResource($post);
+        return new PostResource($this->posts->updatePost($post, $request->validated()));
     }
 
     #[OA\Delete(
@@ -180,10 +134,18 @@ class PostApiController extends Controller
     public function destroy(Post $post): JsonResponse
     {
         $this->authorize('delete', $post);
-
-        $post->tags()->detach();
-        $post->delete();
+        $this->posts->deletePost($post);
 
         return response()->json(null, 204);
+    }
+
+    private function author(Request $request): User
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        return $user;
     }
 }
