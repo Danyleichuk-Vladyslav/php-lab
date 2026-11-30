@@ -18,7 +18,7 @@
                     "Attachments"
                 ],
                 "summary": "Список вкладень",
-                "operationId": "a6079b4f4c2ceff1e59cef51d04279c1",
+                "operationId": "8e3dade43b36617247922d8664578714",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -30,7 +30,46 @@
                     "Attachments"
                 ],
                 "summary": "Створити вкладення до власного допису",
-                "operationId": "1d4f3d870379069e23b0776dffd233ef",
+                "operationId": "2f351f6773bbd40062f489b935b681e8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "post_id",
+                                    "file_name",
+                                    "mime_type",
+                                    "size_bytes",
+                                    "path"
+                                ],
+                                "properties": {
+                                    "post_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "file_name": {
+                                        "type": "string",
+                                        "example": "photo.jpg"
+                                    },
+                                    "mime_type": {
+                                        "type": "string",
+                                        "example": "image/jpeg"
+                                    },
+                                    "size_bytes": {
+                                        "type": "integer",
+                                        "example": 12000
+                                    },
+                                    "path": {
+                                        "type": "string",
+                                        "example": "uploads/photo.jpg"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Created"
@@ -40,6 +79,9 @@
                     },
                     "403": {
                         "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -55,7 +97,7 @@
                     "Attachments"
                 ],
                 "summary": "Показати вкладення",
-                "operationId": "98f280c41305c41d50c553ebb7a60b33",
+                "operationId": "bd8e9f55e85b05d884a5af8aaac47569",
                 "parameters": [
                     {
                         "name": "id",
@@ -77,7 +119,7 @@
                     "Attachments"
                 ],
                 "summary": "Оновити вкладення",
-                "operationId": "8b7de48c408479d3fdb2fee652c95b15",
+                "operationId": "a3779cbfb282c4a651e7f2db801b0064",
                 "parameters": [
                     {
                         "name": "id",
@@ -88,6 +130,45 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "post_id",
+                                    "file_name",
+                                    "mime_type",
+                                    "size_bytes",
+                                    "path"
+                                ],
+                                "properties": {
+                                    "post_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "file_name": {
+                                        "type": "string",
+                                        "example": "photo.jpg"
+                                    },
+                                    "mime_type": {
+                                        "type": "string",
+                                        "example": "image/jpeg"
+                                    },
+                                    "size_bytes": {
+                                        "type": "integer",
+                                        "example": 12000
+                                    },
+                                    "path": {
+                                        "type": "string",
+                                        "example": "uploads/photo.jpg"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -97,6 +178,9 @@
                     },
                     "403": {
                         "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -110,7 +194,7 @@
                     "Attachments"
                 ],
                 "summary": "Видалити вкладення",
-                "operationId": "c4a2bb25aa9bf69abc099ad52a86af09",
+                "operationId": "92acfe69c2890c533c8c6d1d24fdb827",
                 "parameters": [
                     {
                         "name": "id",
@@ -145,7 +229,7 @@
                     "Auth"
                 ],
                 "summary": "Реєстрація користувача",
-                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "operationId": "e6d1fcf1feab4f92eacb72353c6dfbcd",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -199,7 +283,7 @@
                     "Auth"
                 ],
                 "summary": "Вхід і отримання Bearer-токена Sanctum",
-                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "operationId": "72bf786ad8ff53c7391309c836350a8d",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -246,7 +330,7 @@
                     "Auth"
                 ],
                 "summary": "Вихід (видалення поточного токена)",
-                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "operationId": "5660f1ae61b95f0283dfc205d5ffdad5",
                 "responses": {
                     "200": {
                         "description": "Токен відкликано"
@@ -268,7 +352,7 @@
                     "Auth"
                 ],
                 "summary": "Поточний автентифікований користувач",
-                "operationId": "bc2032a379aa97707ccc61511897c120",
+                "operationId": "0fadd24761c66bfa1bfdc46dea94c0dd",
                 "responses": {
                     "200": {
                         "description": "Дані користувача"
@@ -290,7 +374,7 @@
                     "Categories"
                 ],
                 "summary": "Список категорій",
-                "operationId": "222626df48e0f5f8b98e79f320e987f4",
+                "operationId": "600f175517ca599450d42bce77fb0683",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -302,13 +386,43 @@
                     "Categories"
                 ],
                 "summary": "Створити категорію",
-                "operationId": "973dcd9a9a46d5f57d4d646b3ebf9440",
+                "operationId": "27b8c798ef308c33f55ef4832f6da3a1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Спорт"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "sport"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Спортивні новини"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Created"
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -324,7 +438,7 @@
                     "Categories"
                 ],
                 "summary": "Показати категорію",
-                "operationId": "989fb88e5d8910f2a24a6862235b9da7",
+                "operationId": "655c49e79dacbdb3061890cc047cbd4c",
                 "parameters": [
                     {
                         "name": "id",
@@ -346,7 +460,7 @@
                     "Categories"
                 ],
                 "summary": "Оновити категорію",
-                "operationId": "a52b1b4450033746f1e6400c42aba74e",
+                "operationId": "6b70a3ea01944488800a25715bb696b7",
                 "parameters": [
                     {
                         "name": "id",
@@ -357,12 +471,42 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Спорт"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "sport"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Спортивні новини"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK"
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -376,7 +520,7 @@
                     "Categories"
                 ],
                 "summary": "Видалити категорію",
-                "operationId": "9b3f7990d6d097cf6e213781cad76109",
+                "operationId": "92826b436490ec545b148f65a29616a4",
                 "parameters": [
                     {
                         "name": "id",
@@ -408,7 +552,7 @@
                     "Comments"
                 ],
                 "summary": "Список коментарів",
-                "operationId": "cd3b4ab430f33244b4336cfdb09aa49d",
+                "operationId": "700b07cb4dcee976ebddab07d96e9225",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -420,13 +564,44 @@
                     "Comments"
                 ],
                 "summary": "Створити коментар",
-                "operationId": "ec18fd07409c132ce0513f9d2b46390f",
+                "operationId": "dd20408fc50733a7e5e2d04b7f051a4f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "post_id",
+                                    "body"
+                                ],
+                                "properties": {
+                                    "post_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "example": "Цікавий допис"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "visible"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Created"
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -442,7 +617,7 @@
                     "Comments"
                 ],
                 "summary": "Показати коментар",
-                "operationId": "50594f6c974503505169b3b42bdfa49f",
+                "operationId": "98f9942c723d5b801d12cd29e545f715",
                 "parameters": [
                     {
                         "name": "id",
@@ -464,7 +639,7 @@
                     "Comments"
                 ],
                 "summary": "Оновити власний коментар",
-                "operationId": "20b40c9223bc309a36df17807f03719c",
+                "operationId": "58215532ce65b57e38fb91f6d479f269",
                 "parameters": [
                     {
                         "name": "id",
@@ -475,6 +650,34 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "post_id",
+                                    "body"
+                                ],
+                                "properties": {
+                                    "post_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "example": "Оновлений коментар"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "visible"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -484,6 +687,9 @@
                     },
                     "403": {
                         "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -497,7 +703,7 @@
                     "Comments"
                 ],
                 "summary": "Видалити власний коментар",
-                "operationId": "db600b2a9847126a0a024fc87f8939d8",
+                "operationId": "0f19ec2474a21910436de4606f599308",
                 "parameters": [
                     {
                         "name": "id",
@@ -532,7 +738,7 @@
                     "Posts"
                 ],
                 "summary": "Список дописів",
-                "operationId": "fa3b511bd235e60446be6ece3cf0ebfb",
+                "operationId": "4b276026f02e007a6c79653da87f9ee0",
                 "responses": {
                     "200": {
                         "description": "Список дописів"
@@ -544,7 +750,7 @@
                     "Posts"
                 ],
                 "summary": "Створити допис",
-                "operationId": "91771eec23540aecae137aec5461012d",
+                "operationId": "43c13a2e3401cc9e2f8ca211cbc1b17a",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -608,7 +814,7 @@
                     "Posts"
                 ],
                 "summary": "Показати допис",
-                "operationId": "91446b34bd5e011602c24cbfb81f5e8c",
+                "operationId": "c29b0fa56b4075946f5bbf9e35e99c20",
                 "parameters": [
                     {
                         "name": "id",
@@ -633,7 +839,7 @@
                     "Posts"
                 ],
                 "summary": "Оновити власний допис",
-                "operationId": "2c09f2f8bc85ae60b0003a7582a2e160",
+                "operationId": "c60ba109c9dcd1009e1e529643754b69",
                 "parameters": [
                     {
                         "name": "id",
@@ -704,7 +910,7 @@
                     "Posts"
                 ],
                 "summary": "Видалити власний допис",
-                "operationId": "46c00054b7c9fad0908b6d13f8ebaec8",
+                "operationId": "496d40940240d8a3ab33e022baa66bc0",
                 "parameters": [
                     {
                         "name": "id",
@@ -739,7 +945,7 @@
                     "Profiles"
                 ],
                 "summary": "Список профілів",
-                "operationId": "5ac97ae5023739ad4a5b130c2bb2516e",
+                "operationId": "3bf59ab4d4c54e1c7d638c65b58d888a",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -751,7 +957,27 @@
                     "Profiles"
                 ],
                 "summary": "Створити власний профіль",
-                "operationId": "6692c1dbb01031ad7aa07b5ee65077cd",
+                "operationId": "29a11e4ac94352838f1ade24194bfdcf",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "pen_name": {
+                                        "type": "string",
+                                        "example": "Автор Один"
+                                    },
+                                    "biography": {
+                                        "type": "string",
+                                        "example": "Коротко про себе"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Created"
@@ -761,6 +987,9 @@
                     },
                     "403": {
                         "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -776,7 +1005,7 @@
                     "Profiles"
                 ],
                 "summary": "Показати профіль",
-                "operationId": "21326576a986728826e0c47859879158",
+                "operationId": "c7e5820ad75da026a23a02fb5cbaad71",
                 "parameters": [
                     {
                         "name": "id",
@@ -798,7 +1027,7 @@
                     "Profiles"
                 ],
                 "summary": "Оновити власний профіль",
-                "operationId": "b8e753fc17a0f24883d732e5aae3c61f",
+                "operationId": "7a02a318f8f232f3840c49ad1eda8aac",
                 "parameters": [
                     {
                         "name": "id",
@@ -809,6 +1038,26 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "pen_name": {
+                                        "type": "string",
+                                        "example": "Автор Один"
+                                    },
+                                    "biography": {
+                                        "type": "string",
+                                        "example": "Коротко про себе"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -818,6 +1067,9 @@
                     },
                     "403": {
                         "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -831,7 +1083,7 @@
                     "Profiles"
                 ],
                 "summary": "Видалити власний профіль",
-                "operationId": "cd549d008d9df48b3cfcdddde90c727a",
+                "operationId": "ded19af29917f734a0f202abe1ba9699",
                 "parameters": [
                     {
                         "name": "id",
@@ -866,7 +1118,7 @@
                     "Tags"
                 ],
                 "summary": "Список тегів",
-                "operationId": "3b30478cf6ce41e0614f9201c94b3ba4",
+                "operationId": "d10082ff2f6a916adc6ab10fd3dc67bd",
                 "responses": {
                     "200": {
                         "description": "OK"
@@ -878,13 +1130,43 @@
                     "Tags"
                 ],
                 "summary": "Створити тег",
-                "operationId": "28478a4981875a3cbb3961686271714c",
+                "operationId": "5e7e258cf4a9e6ade0d8da99a7ccc681",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Laravel"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "laravel"
+                                    },
+                                    "color": {
+                                        "type": "string",
+                                        "example": "#ff0000"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Created"
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -900,7 +1182,7 @@
                     "Tags"
                 ],
                 "summary": "Показати тег",
-                "operationId": "611809568c0167113dfd3709761d2964",
+                "operationId": "c68873c9454a92740ad3da4e17ea4154",
                 "parameters": [
                     {
                         "name": "id",
@@ -922,7 +1204,7 @@
                     "Tags"
                 ],
                 "summary": "Оновити тег",
-                "operationId": "fe8ec505bf7848e3276805d3ffa57012",
+                "operationId": "c51657a97e7af958da2476a4d29de2e1",
                 "parameters": [
                     {
                         "name": "id",
@@ -933,12 +1215,42 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Laravel"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "laravel"
+                                    },
+                                    "color": {
+                                        "type": "string",
+                                        "example": "#ff0000"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "OK"
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
                     }
                 },
                 "security": [
@@ -952,7 +1264,7 @@
                     "Tags"
                 ],
                 "summary": "Видалити тег",
-                "operationId": "f2f0f3908de63b09f5e5ed0987b2f5cd",
+                "operationId": "fef92861dc362a46581bfa94baf8180d",
                 "parameters": [
                     {
                         "name": "id",

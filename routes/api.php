@@ -2,64 +2,45 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Api\AttachmentApiController;
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CategoryApiController;
-use App\Http\Controllers\Api\CommentApiController;
-use App\Http\Controllers\Api\PostApiController;
-use App\Http\Controllers\Api\ProfileApiController;
-use App\Http\Controllers\Api\TagApiController;
+use App\Http\Controllers\Api\V1\AttachmentApiController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryApiController;
+use App\Http\Controllers\Api\V1\CommentApiController;
+use App\Http\Controllers\Api\V1\PostApiController;
+use App\Http\Controllers\Api\V1\ProfileApiController;
+use App\Http\Controllers\Api\V1\TagApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function (): void {
+$resources = [
+    'posts' => PostApiController::class,
+    'categories' => CategoryApiController::class,
+    'tags' => TagApiController::class,
+    'comments' => CommentApiController::class,
+    'attachments' => AttachmentApiController::class,
+    'profiles' => ProfileApiController::class,
+];
+
+Route::prefix('v1')->group(function () use ($resources): void {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 
-    Route::get('/posts', [PostApiController::class, 'index']);
-    Route::get('/posts/{post}', [PostApiController::class, 'show']);
-    Route::get('/categories', [CategoryApiController::class, 'index']);
-    Route::get('/categories/{category}', [CategoryApiController::class, 'show']);
-    Route::get('/tags', [TagApiController::class, 'index']);
-    Route::get('/tags/{tag}', [TagApiController::class, 'show']);
-    Route::get('/comments', [CommentApiController::class, 'index']);
-    Route::get('/comments/{comment}', [CommentApiController::class, 'show']);
-    Route::get('/attachments', [AttachmentApiController::class, 'index']);
-    Route::get('/attachments/{attachment}', [AttachmentApiController::class, 'show']);
-    Route::get('/profiles', [ProfileApiController::class, 'index']);
-    Route::get('/profiles/{profile}', [ProfileApiController::class, 'show']);
+    foreach ($resources as $uri => $controller) {
+        Route::apiResource($uri, $controller)->only(['index', 'show'])->names([
+            'index' => "api.v1.{$uri}.index",
+            'show' => "api.v1.{$uri}.show",
+        ]);
+    }
 
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::middleware('auth:sanctum')->group(function () use ($resources): void {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
 
-        Route::post('/posts', [PostApiController::class, 'store']);
-        Route::put('/posts/{post}', [PostApiController::class, 'update']);
-        Route::patch('/posts/{post}', [PostApiController::class, 'update']);
-        Route::delete('/posts/{post}', [PostApiController::class, 'destroy']);
-
-        Route::post('/categories', [CategoryApiController::class, 'store']);
-        Route::put('/categories/{category}', [CategoryApiController::class, 'update']);
-        Route::patch('/categories/{category}', [CategoryApiController::class, 'update']);
-        Route::delete('/categories/{category}', [CategoryApiController::class, 'destroy']);
-
-        Route::post('/tags', [TagApiController::class, 'store']);
-        Route::put('/tags/{tag}', [TagApiController::class, 'update']);
-        Route::patch('/tags/{tag}', [TagApiController::class, 'update']);
-        Route::delete('/tags/{tag}', [TagApiController::class, 'destroy']);
-
-        Route::post('/comments', [CommentApiController::class, 'store']);
-        Route::put('/comments/{comment}', [CommentApiController::class, 'update']);
-        Route::patch('/comments/{comment}', [CommentApiController::class, 'update']);
-        Route::delete('/comments/{comment}', [CommentApiController::class, 'destroy']);
-
-        Route::post('/attachments', [AttachmentApiController::class, 'store']);
-        Route::put('/attachments/{attachment}', [AttachmentApiController::class, 'update']);
-        Route::patch('/attachments/{attachment}', [AttachmentApiController::class, 'update']);
-        Route::delete('/attachments/{attachment}', [AttachmentApiController::class, 'destroy']);
-
-        Route::post('/profiles', [ProfileApiController::class, 'store']);
-        Route::put('/profiles/{profile}', [ProfileApiController::class, 'update']);
-        Route::patch('/profiles/{profile}', [ProfileApiController::class, 'update']);
-        Route::delete('/profiles/{profile}', [ProfileApiController::class, 'destroy']);
+        foreach ($resources as $uri => $controller) {
+            Route::apiResource($uri, $controller)->except(['index', 'show'])->names([
+                'store' => "api.v1.{$uri}.store",
+                'update' => "api.v1.{$uri}.update",
+                'destroy' => "api.v1.{$uri}.destroy",
+            ]);
+        }
     });
 });
